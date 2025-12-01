@@ -1,0 +1,296 @@
+{
+  "dashboard": {
+    "name": "New Crypto Entrants: Base + Solana",
+    "description": "Tracking real user growth, not vanity metrics",
+    "platform": "Dune Analytics",
+    "version": "1.0.0",
+    "created": "2025-12-01",
+    "author": "New Entrants Dashboard Team"
+  },
+  "layout": {
+    "rows": [
+      {
+        "id": "row_kpis",
+        "type": "kpi_tiles",
+        "height": "120px",
+        "components": [
+          {
+            "id": "kpi_base_new_wallets_7d",
+            "type": "counter",
+            "title": "Base - New Wallets (7D)",
+            "query": "metric_new_meaningful_wallets_weekly",
+            "filter": "chain = 'base' AND cohort_week >= now() - interval '7 days'",
+            "aggregation": "SUM(new_meaningful_wallets)",
+            "format": "number",
+            "color": "#0052FF",
+            "position": {"col": 1, "span": 3}
+          },
+          {
+            "id": "kpi_solana_new_wallets_7d",
+            "type": "counter",
+            "title": "Solana - New Wallets (7D)",
+            "query": "metric_new_meaningful_wallets_weekly",
+            "filter": "chain = 'solana' AND cohort_week >= now() - interval '7 days'",
+            "aggregation": "SUM(new_meaningful_wallets)",
+            "format": "number",
+            "color": "#9945FF",
+            "position": {"col": 4, "span": 3}
+          },
+          {
+            "id": "kpi_cex_to_selfcustody_7d",
+            "type": "counter",
+            "title": "CEX → Self-Custody (7D)",
+            "query": "metric_cex_to_selfcustody_weekly",
+            "filter": "cohort_week >= now() - interval '7 days'",
+            "aggregation": "SUM(cex_to_selfcustody_new_users)",
+            "format": "number",
+            "color": "#00D395",
+            "position": {"col": 7, "span": 3}
+          },
+          {
+            "id": "kpi_retention_30d_latest",
+            "type": "counter",
+            "title": "Latest Cohort Retention",
+            "query": "metric_retention_30d_weekly",
+            "filter": "ORDER BY cohort_week DESC LIMIT 1",
+            "aggregation": "retention_30d",
+            "format": "percentage",
+            "color_conditional": {
+              ">0.20": "#FF9500",
+              "0.10-0.20": "#FFD700",
+              "<0.10": "#FF3B30"
+            },
+            "position": {"col": 10, "span": 3}
+          }
+        ]
+      },
+      {
+        "id": "row_main_charts",
+        "type": "charts",
+        "height": "400px",
+        "components": [
+          {
+            "id": "chart_new_meaningful_wallets",
+            "type": "line",
+            "title": "New Meaningful Wallets per Week",
+            "query": "metric_new_meaningful_wallets_weekly",
+            "x_axis": "cohort_week",
+            "y_axis": "new_meaningful_wallets",
+            "group_by": "chain",
+            "colors": {
+              "base": "#0052FF",
+              "solana": "#9945FF"
+            },
+            "options": {
+              "show_legend": true,
+              "show_tooltip": true,
+              "smooth_line": true,
+              "fill_area": false
+            },
+            "position": {"col": 1, "span": 4}
+          },
+          {
+            "id": "chart_cex_to_selfcustody",
+            "type": "line",
+            "title": "CEX → Self-Custody New Users per Week",
+            "query": "metric_cex_to_selfcustody_weekly",
+            "x_axis": "cohort_week",
+            "y_axis": "cex_to_selfcustody_new_users",
+            "group_by": "chain",
+            "colors": {
+              "base": "#0052FF",
+              "solana": "#9945FF"
+            },
+            "options": {
+              "show_legend": true,
+              "show_tooltip": true,
+              "smooth_line": true
+            },
+            "position": {"col": 5, "span": 4}
+          },
+          {
+            "id": "chart_retention_30d",
+            "type": "line",
+            "title": "30-Day Retention by Weekly Cohort",
+            "query": "metric_retention_30d_weekly",
+            "x_axis": "cohort_week",
+            "y_axis": "retention_30d",
+            "group_by": "chain",
+            "colors": {
+              "base": "#0052FF",
+              "solana": "#9945FF"
+            },
+            "options": {
+              "show_legend": true,
+              "show_tooltip": true,
+              "format_y_axis": "percentage",
+              "reference_line": {
+                "value": 0.20,
+                "label": "20% (Good Retention)",
+                "color": "#00D395",
+                "style": "dashed"
+              }
+            },
+            "position": {"col": 9, "span": 4}
+          }
+        ]
+      },
+      {
+        "id": "row_consumer_analysis",
+        "type": "charts",
+        "height": "400px",
+        "components": [
+          {
+            "id": "chart_consumer_firsts",
+            "type": "stacked_bar",
+            "title": "First-Time Consumer Actions per Week",
+            "query": "metric_consumer_firsts_weekly",
+            "x_axis": "cohort_week",
+            "y_axis": "new_consumer_wallets",
+            "stack_by": "counterparty_category",
+            "facet_by": "chain",
+            "colors": {
+              "nft": "#FF6B9D",
+              "game": "#00D4FF",
+              "social": "#FFD700"
+            },
+            "options": {
+              "show_legend": true,
+              "show_tooltip": true,
+              "bar_width": "80%"
+            },
+            "position": {"col": 1, "span": 8}
+          },
+          {
+            "id": "chart_consumer_category_split",
+            "type": "donut",
+            "title": "Consumer Category Split (Last 30 Days)",
+            "query": "metric_consumer_category_split_30d",
+            "slice_by": "counterparty_category",
+            "value": "total",
+            "colors": {
+              "nft": "#FF6B9D",
+              "game": "#00D4FF",
+              "social": "#FFD700"
+            },
+            "options": {
+              "show_legend": true,
+              "show_percentages": true,
+              "show_values": true,
+              "donut_width": "60%"
+            },
+            "position": {"col": 9, "span": 4}
+          }
+        ]
+      }
+    ]
+  },
+  "filters": [
+    {
+      "id": "filter_time_range",
+      "name": "Time Range",
+      "type": "dropdown",
+      "parameter": "TimeRange",
+      "options": [
+        {"label": "Last 3 Months", "value": "3"},
+        {"label": "Last 6 Months", "value": "6"},
+        {"label": "Last 12 Months", "value": "12"},
+        {"label": "Last 18 Months", "value": "18"}
+      ],
+      "default": "12",
+      "applies_to": ["all_metrics"]
+    },
+    {
+      "id": "filter_chain",
+      "name": "Chain",
+      "type": "multi_select",
+      "parameter": "Chain",
+      "options": [
+        {"label": "Base", "value": "base"},
+        {"label": "Solana", "value": "solana"}
+      ],
+      "default": ["base", "solana"],
+      "applies_to": ["all_metrics"]
+    }
+  ],
+  "queries": [
+    {
+      "id": "core_address_first_activity",
+      "name": "Core: Address First Activity",
+      "file": "sql/views/01_core_address_first_activity.sql",
+      "type": "view",
+      "refresh_interval": "24h",
+      "estimated_runtime": "60s"
+    },
+    {
+      "id": "core_address_labels",
+      "name": "Core: Address Labels",
+      "file": "sql/views/02_core_address_labels.sql",
+      "type": "view",
+      "refresh_interval": "24h",
+      "estimated_runtime": "30s"
+    },
+    {
+      "id": "core_first_tx_enriched",
+      "name": "Core: First TX Enriched",
+      "file": "sql/views/03_core_first_tx_enriched.sql",
+      "type": "view",
+      "refresh_interval": "24h",
+      "estimated_runtime": "45s"
+    },
+    {
+      "id": "metric_new_meaningful_wallets_weekly",
+      "name": "Metric: New Meaningful Wallets (Weekly)",
+      "file": "sql/metrics/metric_01_new_meaningful_wallets_weekly.sql",
+      "type": "metric",
+      "refresh_interval": "6h",
+      "estimated_runtime": "30s"
+    },
+    {
+      "id": "metric_cex_to_selfcustody_weekly",
+      "name": "Metric: CEX → Self-Custody (Weekly)",
+      "file": "sql/metrics/metric_02_cex_to_selfcustody_weekly.sql",
+      "type": "metric",
+      "refresh_interval": "6h",
+      "estimated_runtime": "90s"
+    },
+    {
+      "id": "metric_consumer_firsts_weekly",
+      "name": "Metric: Consumer Firsts (Weekly)",
+      "file": "sql/metrics/metric_03_consumer_firsts_weekly.sql",
+      "type": "metric",
+      "refresh_interval": "6h",
+      "estimated_runtime": "30s"
+    },
+    {
+      "id": "metric_retention_30d_weekly",
+      "name": "Metric: 30-Day Retention (Weekly)",
+      "file": "sql/metrics/metric_04_retention_30d_weekly.sql",
+      "type": "metric",
+      "refresh_interval": "6h",
+      "estimated_runtime": "120s"
+    }
+  ],
+  "theme": {
+    "primary_color": "#0052FF",
+    "secondary_color": "#9945FF",
+    "success_color": "#00D395",
+    "warning_color": "#FFD700",
+    "danger_color": "#FF3B30",
+    "font_family": "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    "background_color": "#FFFFFF",
+    "text_color": "#1A1A1A"
+  },
+  "performance": {
+    "cache_duration": "1h",
+    "max_query_timeout": "60s",
+    "lazy_load_charts": true,
+    "enable_query_caching": true
+  },
+  "export_options": {
+    "csv": true,
+    "png": true,
+    "pdf": false,
+    "share_link": true
+  }
+}
